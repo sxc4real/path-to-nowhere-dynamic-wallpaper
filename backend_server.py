@@ -1,6 +1,6 @@
 """本地后端 API 服务：资源下载/提取/导出/取色等接口，供前端（浏览器/桌面）调用。
 
-启动: python backend_server.py [端口]   （默认 8766）
+启动: python backend_server.py [端口]   （默认 8876）
 
 M0 里程碑说明：本项目为无期迷途（Path to Nowhere）壁纸工具的空壳骨架——
 后端可启动、路由齐备，但资源来源插件（plugins/sources）尚未注册，
@@ -40,6 +40,18 @@ from core.upscaler import (  # noqa: E402
     upscale_skin_asset,
 )
 
+def _ensure_runtime_dirs() -> None:
+    """确保源码初次运行所需的运行时目录与空 local_skins.json 存在。"""
+    meta_dir = ROOT / "resources" / "metadata"
+    meta_dir.mkdir(parents=True, exist_ok=True)
+    local_skins = meta_dir / "local_skins.json"
+    if not local_skins.exists():
+        local_skins.write_text("[]", encoding="utf-8")
+    for sub in ("bundles", "extracted", "wallpapers", "exports"):
+        (ROOT / "resources" / sub).mkdir(parents=True, exist_ok=True)
+
+
+_ensure_runtime_dirs()
 registry = Registry(ROOT / "plugins").discover()
 metadata = Metadata(ROOT / "resources" / "metadata")
 library = Library(ROOT / "resources" / "library.db")
@@ -1269,6 +1281,10 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.startswith("/api/health"):            self._send(200, {"ok": True, "plugins": registry.summary()})
             elif self.path.startswith("/api/library/downloaded"):
                 self._send(200, {"ok": True, "skins": downloaded_with_painting()})
+            elif self.path.startswith("/api/legacy-localstorage"):
+                _mig = Path(os.environ.get("APPDATA", str(Path.home()))) / "path-to-nowhere-dynamic-wallpaper" / "migrated_5173.json"
+                _items = json.loads(_mig.read_text(encoding="utf-8")) if _mig.exists() else {}
+                self._send(200, {"ok": True, "items": _items})
             elif self.path.startswith("/api/config"):
                 self._send(200, get_config())
             elif self.path.startswith("/api/upscale/versions"):
@@ -1489,10 +1505,10 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def main(port: int = 8766) -> None:
+def main(port: int = 8876) -> None:
     """启动后端 API 服务。
 
-    注意：打包版/桌面版会以线程方式调用 main(8770) 传入端口，
+    注意：打包版/桌面版会以线程方式调用 main(8875) 传入端口，
     因此这里**不再**从 sys.argv 读端口（避免被启动参数意外覆盖，
     导致前端连不上后端）。
     """
@@ -1503,5 +1519,5 @@ def main(port: int = 8766) -> None:
 
 
 if __name__ == "__main__":
-    _port = int(sys.argv[1]) if len(sys.argv) > 1 else 8766
+    _port = int(sys.argv[1]) if len(sys.argv) > 1 else 8876
     main(_port)

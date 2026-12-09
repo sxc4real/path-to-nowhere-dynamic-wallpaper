@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "frontend" / "dist"
 RESOURCES = ROOT / "resources"
 BACKEND_HOST = "127.0.0.1"
-BACKEND_PORT = 8770
+BACKEND_PORT = 8875
 STATIC_HOST = "127.0.0.1"
-STATIC_PORT = 5174
+STATIC_PORT = 5195
 logger = setup_logging()
 
 # 用户级持久化：窗口尺寸/最大化 + WebView2 localStorage（收藏、音量、并发数等设置）
@@ -127,7 +127,7 @@ def main() -> None:
         threading.Thread(target=_run_backend, daemon=True).start()
     else:
         logger.info("backend port %s already in use, reusing existing instance", BACKEND_PORT)
-    # 静态前端（5174，服务 frontend/dist + resources/）
+    # 静态前端（5195，服务 frontend/dist + resources/）
     try:
         server = ThreadingHTTPServer((STATIC_HOST, STATIC_PORT), Handler)
     except OSError:

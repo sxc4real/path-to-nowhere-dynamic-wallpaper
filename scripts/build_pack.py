@@ -4,8 +4,8 @@
 用法：
   python scripts/build_pack.py
 
-打包版固定使用后端 8770；本脚本每次都以 packaged 模式重建前端，并检查
-最终 JS 没有回退到开发端口 8766。发布包仅包含图鉴 JSON 和必要运行时资源，
+打包版固定使用后端 8875；本脚本每次都以 packaged 模式重建前端，并检查
+最终 JS 没有回退到开发端口 8876。发布包仅包含图鉴 JSON 和必要运行时资源，
 不会包含开发机上的 bundles/extracted/wallpapers 等大目录。
 """
 
@@ -95,10 +95,10 @@ def main() -> int:
     r = run(["node", str(VITE_JS), "build", "--mode", "packaged"], cwd=FRONTEND, timeout=300)
     ok = check("前端构建（--mode packaged）", r.returncode == 0) and ok
 
-    # 3) 前端产物校验：必须有 8770，且无 8766
+    # 3) 前端产物校验：必须有 8875，且无 8876
     src_dist = FRONTEND / "dist"
-    ok = check("前端 API 指向 127.0.0.1:8770", assets_have(src_dist, "127.0.0.1:8770")) and ok
-    ok = check("前端无 8766 残留", not assets_have(src_dist, "127.0.0.1:8766")) and ok
+    ok = check("前端 API 指向 127.0.0.1:8875", assets_have(src_dist, "127.0.0.1:8875")) and ok
+    ok = check("前端无 8876 残留", not assets_have(src_dist, "127.0.0.1:8876")) and ok
 
     if not ok:
         print("前端产物校验失败，停止 PyInstaller 构建。")
@@ -148,8 +148,8 @@ def main() -> int:
 
     # 6) 打包版前端 API 回归检查（最关键）
     packed_dist = INTERNAL / "frontend" / "dist"
-    ok = check("打包版前端指向 127.0.0.1:8770", assets_have(packed_dist, "127.0.0.1:8770")) and ok
-    ok = check("打包版前端无 8766 残留", not assets_have(packed_dist, "127.0.0.1:8766")) and ok
+    ok = check("打包版前端指向 127.0.0.1:8875", assets_have(packed_dist, "127.0.0.1:8875")) and ok
+    ok = check("打包版前端无 8876 残留", not assets_have(packed_dist, "127.0.0.1:8876")) and ok
 
     print()
     if ok:

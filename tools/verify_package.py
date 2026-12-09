@@ -29,8 +29,8 @@ except Exception:  # noqa: BLE001
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PACKAGE = ROOT / "dist" / "ptn-wallpaper"
-BACKEND_URL = "http://127.0.0.1:8770"
-STATIC_URL = "http://127.0.0.1:5174"
+BACKEND_URL = "http://127.0.0.1:8875"
+STATIC_URL = "http://127.0.0.1:5195"
 
 
 class Checks:
@@ -173,8 +173,8 @@ def stop_process(proc: subprocess.Popen) -> None:
 def verify_services(checks: Checks, exe: Path, internal: Path, timeout: float) -> None:
     if not exe.exists():
         return
-    if not port_available(8770) or not port_available(5174):
-        checks.check("smoke-test ports are free", False, "8770 or 5174 is already in use")
+    if not port_available(8875) or not port_available(5195):
+        checks.check("smoke-test ports are free", False, "8875 or 5195 is already in use")
         return
 
     shim_dir, env = make_webview_shim()
