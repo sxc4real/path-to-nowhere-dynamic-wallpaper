@@ -28,8 +28,8 @@ references/
 # 语音解码器（vgmstream 二进制，10MB+）：与 references/ 同策略，
 # 本地机器工具不入库，由 build_pack.py 自检保证打包版存在
 tools/vgmstream/
-# AI 超分引擎套件（NCNN Vulkan 二进制与权重，~20MB）：本地机器工具不入库
-tools/*-ncnn-vulkan/
+# AI 超分引擎套件（NCNN Vulkan 二进制与权重）随库分发，克隆后开箱可用
+# tools/*-ncnn-vulkan/
 _debug_frames/
 _tmp_*.txt
 # 第三方 Live2D 提取工具发行包（131MB 二进制）：请自行从发布页获取
