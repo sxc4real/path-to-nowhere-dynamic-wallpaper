@@ -28,6 +28,9 @@ const API_ACTIONS = {
   exportImage: { path: '/api/export-image', method: 'POST' },
   exportImageData: { path: '/api/export-image-data', method: 'POST' },
   applyWallpaper: { path: '/api/apply', method: 'POST' },
+  discoverMobileDevices: { path: '/api/mobile/discover', method: 'GET' },
+  checkMobileTitle: { path: '/api/mobile/check-title', method: 'GET' },
+  pushToMobile: { path: '/api/mobile/push', method: 'POST' },
   getPalette: { path: '/api/palette', method: 'POST' },
   getConfig: { path: '/api/config', method: 'GET' },
   setConfig: { path: '/api/config', method: 'POST' },
@@ -56,6 +59,19 @@ function bodyFor(name, args) {
   if (name === 'exportWallpaper' || name === 'applyWallpaper') {
     const [character, bundle, skinName, options] = args
     return { character: character || '', bundle: bundle || '', name: skinName || '', options: options || {} }
+  }
+  if (name === 'pushToMobile') {
+    const [character, bundle, skinName, options, target] = args
+    return {
+      character: character || '',
+      bundle: bundle || '',
+      name: skinName || '',
+      options: options || {},
+      host: (target && target.host) || '',
+      port: (target && target.port) || 38470,
+      pairCode: (target && target.pairCode) || '',
+      replaceExisting: !!(target && target.replaceExisting),
+    }
   }
   if (name === 'upscaleSkin') {
     const [character, bundle, skinName, options] = args
@@ -111,6 +127,10 @@ async function callBackend(name, args) {
     if (skinName) params.set('name', skinName)
     const qs = params.toString()
     if (qs) url += `?${qs}`
+  } else if (name === 'checkMobileTitle') {
+    const [host, title, port] = args
+    const params = new URLSearchParams({ host: host || '', title: title || '', port: String(port || 38470) })
+    url += `?${params.toString()}`
   }
   if (cfg.method === 'POST') {
     opts.body = JSON.stringify(bodyFor(name, args))
@@ -176,6 +196,9 @@ export const bridge = {
   exportWallpaper: (character, bundle, name, options) => call('exportWallpaper', character, bundle, name, options),
   exportImage: (character, bundle, name, upscaleVersion) => call('exportImage', character, bundle, name, upscaleVersion),
   applyWallpaper: (character, bundle, name, options) => call('applyWallpaper', character, bundle, name, options),
+  discoverMobileDevices: () => call('discoverMobileDevices'),
+  checkMobileTitle: (host, title, port) => call('checkMobileTitle', host, title, port),
+  pushToMobile: (character, bundle, name, options, target) => call('pushToMobile', character, bundle, name, options, target),
   getPalette: (character, bundle, name, opts) => call('getPalette', character, bundle, name, opts),
   getUpscaleVersions: (character, bundle, name) => call('getUpscaleVersions', character, bundle, name),
   upscaleSkin: (character, bundle, name, options) => call('upscaleSkin', character, bundle, name, options),
